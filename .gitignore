@@ -1,0 +1,17 @@
+# Claude
+.claude/
+CLAUDE.md
+.claude-flow/
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Outputs generados (los CSV de la raíz sí van: los lee el dashboard)
+*.png
+dataset_extremos_contextualizados.csv
+
+# macOS
+.DS_Store
