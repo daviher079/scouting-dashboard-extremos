@@ -64,7 +64,6 @@ Los números del radar son **percentiles** dentro de los 84, y las etiquetas lo 
 - **Python 3.14** — lenguaje principal
 - **Streamlit** — framework del dashboard web
 - **pandas / NumPy / SciPy** — procesamiento y estadísticas
-- **scikit-learn** — modelo de clasificación
 - **mplsoccer / matplotlib / plotly** — visualizaciones
 - **Streamlit Community Cloud** — despliegue
 
