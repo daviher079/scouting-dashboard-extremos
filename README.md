@@ -1,8 +1,8 @@
 # Scouting Dashboard — Segunda División
 
-Análisis de la posición de extremo en Segunda División española: clasifica a cada jugador en tres perfiles y publica el resultado en un dashboard interactivo, desplegado en producción con Docker en un VPS.
+Análisis de la posición de extremo en Segunda División española: clasifica a cada jugador en tres perfiles y publica el resultado en un dashboard interactivo, desplegado en Streamlit Community Cloud.
 
-**Demo en vivo:** [https://scouting.davidvh.com](https://scouting.davidvh.com)
+**Demo en vivo:** [https://davidvh-scouting.streamlit.app](https://davidvh-scouting.streamlit.app)
 
 ---
 
@@ -61,65 +61,45 @@ Los números del radar son **percentiles** dentro de los 84, y las etiquetas lo 
 
 ## Stack técnico
 
-- **Python 3.11** — lenguaje principal
+- **Python 3.14** — lenguaje principal
 - **Streamlit** — framework del dashboard web
 - **pandas / NumPy / SciPy** — procesamiento y estadísticas
 - **scikit-learn** — modelo de clasificación
 - **mplsoccer / matplotlib / plotly** — visualizaciones
-- **Docker** — empaquetado y despliegue
-- **Nginx** — proxy inverso (puerto 80/443 → 8501)
-- **Let's Encrypt** — certificado HTTPS gratuito con renovación automática
+- **Streamlit Community Cloud** — despliegue
 
 ---
 
 ## Despliegue
 
-### Qué es un VPS
+El dashboard está publicado en **Streamlit Community Cloud**, que lo construye directamente desde este repositorio:
 
-Un VPS (Virtual Private Server) es un servidor Linux en la nube con recursos dedicados (CPU, RAM, disco). A diferencia de un hosting compartido, tienes acceso root completo y puedes instalar lo que necesites. Este proyecto corre en un VPS KVM1 de Hostinger (1 vCPU, 4 GB RAM, Ubuntu 24.04) ubicado en Francia.
+- **Archivo principal:** `pipeline_extremos_segunda_division/dashboard_extremos.py`
+- **Dependencias:** `requirements.txt` en la raíz
+- **Tema:** `.streamlit/config.toml` en la raíz
+- Cada push a `master` actualiza la app sola.
 
-### Qué es Docker
+Si la app lleva tiempo sin visitas, Streamlit la pone en reposo: al abrirla aparece un botón para despertarla y tarda unos segundos en arrancar.
 
-Docker empaqueta la aplicación junto con su entorno de ejecución (Python, librerías, configuración) en una **imagen** portable. Esa imagen se despliega como un **contenedor** que funciona igual en cualquier máquina, independientemente del sistema operativo del servidor. Elimina el problema de "en mi máquina funciona".
-
-### Arquitectura de producción
-
-```
-Usuario
-  ↓ HTTPS (443)
-Nginx (proxy inverso)
-  ↓ HTTP interno (8501)
-Docker container
-  └── streamlit run dashboard_extremos.py
-        └── lee CSVs incluidos en la imagen
-```
-
-### Comandos de gestión
+### Ejecutarlo en local
 
 ```bash
-# Ver estado del contenedor
-docker ps
-
-# Ver logs en tiempo real
-docker logs -f scouting-dashboard
-
-# Parar el dashboard
-docker stop scouting-dashboard
-
-# Arrancar de nuevo
-docker start scouting-dashboard
-
-# Rebuild tras cambios en el código
-docker build -t scouting-dashboard . && docker stop scouting-dashboard && docker rm scouting-dashboard
-docker run -d -p 8501:8501 --restart unless-stopped --name scouting-dashboard scouting-dashboard
+pip install -r requirements.txt
+streamlit run pipeline_extremos_segunda_division/dashboard_extremos.py
 ```
+
+Desde la raíz del repositorio, para que se cargue `.streamlit/config.toml`.
+
+### Historial
+
+Hasta diciembre de 2026 corrió en un VPS propio (Hostinger, Ubuntu) dentro de un contenedor Docker, detrás de Nginx como proxy inverso y con HTTPS de Let's Encrypt. Se migró a Streamlit Community Cloud porque el dashboard no necesita un servidor dedicado. El `Dockerfile` se conserva para quien quiera ejecutarlo en un contenedor.
 
 ---
 
 ## Estructura del proyecto
 
 ```
-ScoutingDashboard/
+scouting-dashboard-extremos/
 ├── pipeline_extremos_segunda_division/
 │   ├── dashboard_extremos.py                  # Dashboard principal
 │   ├── limpieza_de_datos.py                   # 1 · duplicados, fechas, tipos
@@ -135,6 +115,6 @@ ScoutingDashboard/
 ├── dataset_extremos_filtrado.csv      # el pool, tras el corte de muestra (84)
 ├── dataset_extremos_perfiles.csv      # con las tres notas y el sello — lo que lee el dashboard
 ├── .streamlit/config.toml             # Tema visual
-├── Dockerfile
+├── Dockerfile                       # para ejecutarlo en contenedor fuera de Streamlit Cloud
 └── requirements.txt
 ```
