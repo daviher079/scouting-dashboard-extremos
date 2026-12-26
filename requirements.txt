@@ -5,3 +5,4 @@ plotly==6.7.0
 matplotlib==3.10.7
 mplsoccer==1.6.1
 scipy==1.16.3
+starlette==0.52.1
